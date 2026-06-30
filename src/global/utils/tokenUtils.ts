@@ -1,19 +1,12 @@
-let accessToken: string | null = null;
-let expiresAt: number | null = null;
+/**
+ * Access token is managed entirely via httpOnly cookie by the backend.
+ * No in-memory token storage needed.
+ */
 
-export const getAccessToken = (): string | null => accessToken;
+export const getAccessToken = (): string | null => null;
 
-export const setAccessToken = (token: string, expiresIn?: number): void => {
-  accessToken = token;
-  expiresAt = expiresIn ? Date.now() + expiresIn * 1000 : null;
-};
+export const setAccessToken = (_token: string, _expiresIn?: number): void => {};
 
-export const isTokenExpired = (): boolean => {
-  if (!expiresAt) return false;
-  return Date.now() >= expiresAt - 30000;
-};
+export const isTokenExpired = (): boolean => false;
 
-export const clearAccessToken = (): void => {
-  accessToken = null;
-  expiresAt = null;
-};
+export const clearAccessToken = (): void => {};

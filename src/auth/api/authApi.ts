@@ -15,10 +15,10 @@ export const register = async (data: RegisterRequest): Promise<void> => {
 export const login = async (
   data: LoginRequest
 ): Promise<LoginResponse> => {
-  const res = await axiosInstance.post<ApiResponse<LoginResponse>>(
+  const res = await axiosInstance.post<ApiResponse<LoginResponse> | LoginResponse>(
     ENDPOINTS.AUTH.LOGIN, data
   );
-  return res.data.data;
+  return 'data' in res.data && res.data.data ? res.data.data : res.data;
 };
 
 export const logout = async (): Promise<void> => {

@@ -44,7 +44,7 @@ npm install
 npm run dev
 ```
 
-The app runs at `http://localhost:5173`.
+The app runs at `http://localhost:3000`.
 
 ### Environment Variables
 
@@ -56,7 +56,8 @@ cp .env.example .env
 
 | Variable | Description | Default |
 | -------- | ----------- | ------- |
-| `VITE_API_BASE_URL` | Backend API base URL | `http://localhost:8080/api` |
+| `VITE_API_BASE_URL` | Backend API base URL (proxied in dev) | `/api/v1` |
+| `VITE_WS_URL` | WebSocket broker URL (proxied in dev) | `ws://localhost:3000/ws` |
 
 ## Scripts
 

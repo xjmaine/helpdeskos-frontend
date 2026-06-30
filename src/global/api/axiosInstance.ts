@@ -4,7 +4,6 @@ import axios, {
   AxiosResponse,
   AxiosError,
 } from 'axios';
-import { getAccessToken, setAccessToken, clearAccessToken, isTokenExpired } from '../utils/tokenUtils';
 import { ENDPOINTS } from './endpoints';
 import type { ApiResponse, TokenResponse } from '../types';
 
@@ -13,44 +12,17 @@ const axiosInstance: AxiosInstance = axios.create({
   withCredentials: true,
 });
 
-let refreshPromise: Promise<string> | null = null;
+let refreshPromise: Promise<void> | null = null;
 
-const doRefresh = (): Promise<string> => {
+const doRefresh = (): Promise<void> => {
   refreshPromise = axiosInstance
     .post<ApiResponse<TokenResponse>>(ENDPOINTS.AUTH.REFRESH)
-    .then((res) => {
-      const { accessToken: token, expiresIn } = res.data.data;
-      setAccessToken(token, expiresIn);
-      return token;
-    })
+    .then(() => {})
     .finally(() => {
       refreshPromise = null;
     });
   return refreshPromise;
 };
-
-axiosInstance.interceptors.request.use(
-  async (config: InternalAxiosRequestConfig) => {
-    if (config.url === ENDPOINTS.AUTH.REFRESH) {
-      return config;
-    }
-
-    let token = getAccessToken();
-    if (token && isTokenExpired()) {
-      try {
-        token = refreshPromise ? await refreshPromise : await doRefresh();
-      } catch {
-        clearAccessToken();
-        window.location.href = '/login';
-        return Promise.reject(new Error('Session expired'));
-      }
-    }
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  }
-);
 
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => response,
@@ -64,19 +36,16 @@ axiosInstance.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (originalConfig.url === ENDPOINTS.AUTH.REFRESH) {
+    if (originalConfig.url === ENDPOINTS.AUTH.REFRESH || originalConfig.url === ENDPOINTS.AUTH.LOGIN) {
       return Promise.reject(error);
     }
 
     originalConfig._retry = true;
 
     try {
-      const newToken = await doRefresh();
-      originalConfig.headers.Authorization = `Bearer ${newToken}`;
+      await doRefresh();
       return axiosInstance(originalConfig);
     } catch {
-      clearAccessToken();
-      window.location.href = '/login';
       return Promise.reject(error);
     }
   }

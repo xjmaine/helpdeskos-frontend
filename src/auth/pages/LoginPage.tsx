@@ -8,7 +8,6 @@ import { Input } from '@/global/components/Input';
 import { Button } from '@/global/components/Button';
 import { toast } from '@/global/components/Toast';
 import { useAuthStore } from '@/global/store/authStore';
-import { setAccessToken, clearAccessToken } from '@/global/utils/tokenUtils';
 import { ROUTES } from '@/global/constants/routes';
 import { login } from '../api/authApi';
 import { getMe } from '../api/authApi';
@@ -34,13 +33,11 @@ export function LoginPage() {
 
   const onSubmit = async (values: FormValues) => {
     try {
-      const data = await login(values);
-      setAccessToken(data.accessToken, data.expiresIn);
+      await login(values);
       const profile = await getMe();
       setUser(profile);
       navigate(from, { replace: true });
     } catch (err: unknown) {
-      clearAccessToken();
       const message = (err as { response?: { data?: { message?: string } } })
         ?.response?.data?.message ?? 'Invalid credentials.';
       toast.error(message);

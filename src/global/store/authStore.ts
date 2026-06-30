@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import type { UserProfile } from '../types';
-import { clearAccessToken } from '../utils/tokenUtils';
 
 interface AuthState {
   user: UserProfile | null;
@@ -20,7 +19,6 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ user, isAuthenticated: true, isInitializing: false }),
 
   clearUser: () => {
-    clearAccessToken();
     set({ user: null, isAuthenticated: false, isInitializing: false });
   },
 
